@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s);
 const camera=$('#camera'), canvas=$('canvas'), stage=$('#stage'), state=$('#state');
 const ctx=canvas.getContext('2d',{willReadFrequently:true});
-let worker,timer,ready=false,busy=false,active=false,stopped=false,projection,pose,last=-Infinity;
+let nextScan=0,worker,timer,ready=false,busy=false,active=false,stopped=false,projection,pose,last=-Infinity;
 function stop(){
   stopped=true;
   clearTimeout(timer);
@@ -17,15 +17,57 @@ function fail(msg){
 $('#back').onclick=()=>location.reload();
 window.addEventListener('pagehide',stop);
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-const media=document.createElement('video'),ratio=9/16;
-media.muted=true;media.playsInline=true;media.loop=true;
-function show(){
-  if(!media.hasAttribute('src'))media.src='media.mp4';
-  media.hidden=false;state.textContent='Маркер распознан';
-  media.play().then(()=>{$('#retry').hidden=true}).catch(()=>{if(active)$('#retry').hidden=false});
+const ratio=9/16,media=document.createElement('canvas'),film=document.createElement('video');
+const layer=media.getContext('2d'),retry=$('#retry');
+let changed=0,previous=-1,lastFrame=-1,attempt=0;
+function prepare(){
+  media.id='media';media.width=960;media.height=540;
+  Object.assign(media.style,{width:'600px',height:'337.5px',display:'none'});
+  stage.append(media);
+  film.muted=true;film.defaultMuted=true;film.playsInline=true;film.loop=true;
+  film.preload='auto';
+  film.setAttribute('playsinline','');
+  film.setAttribute('webkit-playsinline','');
+  film.onerror=()=>{if(active)manual('Ошибка чтения видео')};
 }
-function hide(){media.pause();media.hidden=true;$('#retry').hidden=true}
-$('#retry').onclick=show;
+function manual(message){
+  retry.hidden=false;state.textContent=message;
+}
+function show(){
+  const id=++attempt;
+  if(!film.hasAttribute('src')||film.error){
+    film.src='media.mp4?v=2';
+    film.load();
+  }
+  retry.hidden=true;
+  state.textContent='Маркер распознан · Загрузка видео…';
+  changed=performance.now();previous=film.currentTime;lastFrame=-1;
+  film.play().catch(()=>{
+    if(active&&attempt===id)manual('Нажмите «Воспроизвести»');
+  });
+}
+function renderVideo(){
+  const now=performance.now(),t=film.currentTime;
+  if(film.readyState>=2 && !film.seeking && t!==lastFrame){
+    layer.drawImage(film,0,0,960,540);
+    media.style.display='block';lastFrame=t;
+    if(t!==previous){
+      previous=t;changed=now;retry.hidden=true;
+      const label='Видео · '+t.toFixed(1)+' / 10 с';
+      if(state.textContent!==label)state.textContent=label;
+    }
+  }
+  if(now-changed>1800&&retry.hidden)manual('Нажмите «Воспроизвести»');
+}
+retry.onclick=()=>{
+  if(!active)return;
+  film.pause();
+  if(film.readyState<2||film.error)film.load();
+  show();
+};
+function hide(){
+  attempt++;film.pause();media.style.display='none';retry.hidden=true;
+}
 // Матрица NFT переводит координаты маркера в координаты камеры.
 // Проецируем плоскость на экран с учётом наклона и перспективы.
 function position(){
@@ -43,13 +85,7 @@ function position(){
   const matrix=[...project(w/600,0,0),...project(0,-w/600,0),0,0,1,0,...origin].map(n=>n/origin[3]);
   media.style.transform='matrix3d('+matrix.join(',')+')';
 }
-function prepare(){
-  media.id='media';media.hidden=true;media.width=600;media.height=600*ratio;
-  stage.append(media);
-  media.onerror=()=>fail('Не удалось загрузить файл.');
-}
 window.addEventListener('resize',position);
-
 async function start(demo){
   if(!/^https?:$/.test(location.protocol)){
     $('#error').textContent='Откройте проект через GitHub Pages или Live Server.';
@@ -92,12 +128,14 @@ async function start(demo){
         const w=camera.videoWidth*k,h=camera.videoHeight*k;
         ctx.drawImage(camera,(640-w)/2,(480-h)/2,w,h);
       }
-      if(ready&&!busy){
+      if(ready&&!busy&&performance.now()>=nextScan){
+        nextScan=performance.now()+85;
         busy=true;
         const imagedata=ctx.getImageData(0,0,640,480);
         worker.postMessage({type:'process',imagedata},[imagedata.data.buffer]);
       }
-      if(active&&performance.now()-last>650){
+      if(active)renderVideo();
+      if(active&&performance.now()-last>1600){
         active=false;hide();state.textContent='Поиск маркера…';
       }
       requestAnimationFrame(draw);
