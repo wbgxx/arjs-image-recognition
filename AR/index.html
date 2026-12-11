@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<!--
+AR.js © 2020 AR.js, MIT. Three.js © Three.js Authors, MIT, https://github.com/mrdoob/three.js/blob/dev/LICENSE
+Tyrannosaurus Rex — Abner Wu, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+https://sketchfab.com/3d-models/tyrannosaurus-rex-8ca1f4a7ff7041b5b4aa663634934f4c
+Модель показана с изменёнными масштабом и поворотом.
+
+MIT License
+
+Copyright (c) 2020 AR.js
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тираннозавр в AR</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111216;color:white;font:16px/1.45 system-ui;text-align:center}
+main{width:min(390px,92%);margin:4vh auto}img{height:36vh;border-radius:16px}button,a{color:white;font:inherit}button{background:#303139;border:0;border-radius:12px;padding:14px;width:100%;margin:5px auto;cursor:pointer;font-weight:600}button:first-of-type{background:#244ef5}p{color:#cdced6}h1{font-size:27px;margin:12px 0}
+#frame{position:fixed;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;width:100%;height:100%}
+#status,#back{position:fixed;background:#171820eb;padding:10px 16px;border-radius:24px;width:auto;left:50%;transform:translateX(-50%);white-space:nowrap}#status{bottom:3vh;font-size:14px}#back{top:2vh}
+</style>
+<main>
+<a href="marker/marker01.webp" target="_blank"><img src="marker/marker01.webp" alt="Картинка-маркер с клавиатурой"></a>
+<h1>Тираннозавр в AR</h1>
+<p>Откройте <a target="_blank" href="marker/marker01.webp">картинку</a> на другом экране или распечатайте её. Наведите камеру так, чтобы клавиатура целиком попала в кадр.</p>
+<button onclick="start(false)">Включить камеру</button>
+<button onclick="start(true)">Проверить без камеры</button>
+<p id="error" role="alert"></p>
+</main>
+<section hidden>
+<canvas id="frame"></canvas><button id="back" onclick="location.reload()">Назад</button>
+<div id="status" role="status">Загрузка…</div>
+</section>
+<video muted playsinline hidden></video>
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="app.js"></script>
+</html>
