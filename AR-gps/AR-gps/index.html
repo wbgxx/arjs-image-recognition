@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ЕАСИ · GPS-маркер</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;color:white;background:#101419;font:16px/1.45 system-ui,sans-serif}
+video,.veil{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+.veil{background:linear-gradient(#080b1080,transparent 38%,transparent 55%,#080b10a8);pointer-events:none}
+main{position:relative;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;gap:24px;max-width:540px;margin:auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tag,button{background:#242b33;border-radius:22px;border:none;color:white;padding:10px 16px;font:inherit;font-weight:600}
+.tag{color:#bef971;font-size:13px;letter-spacing:1px;background:#17221e}
+button{cursor:pointer}button:focus-visible{outline:3px solid #fff}
+#intro{text-align:center}h1{font-size:clamp(34px,9vw,50px);line-height:1.04;letter-spacing:-.04em;margin:24px 0 16px}
+p{margin:10px auto;color:#c6cfd8;max-width:360px}
+#actions{display:grid;gap:10px;text-align:center}#actions button{padding:16px;border-radius:15px}
+#go{background:#c1fc75;color:#111a12}
+small{display:block;color:#bec8d1;font-size:13px}
+.radar{position:relative;width:148px;height:148px;display:grid;place-items:center;margin:auto;border-radius:50%;background:repeating-radial-gradient(circle,#bafa7210 0 22px,#bafa7255 23px 24px)}
+.radar:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.6%,#bafa7260 50%,transparent 50.4%),linear-gradient(transparent 49.6%,#bafa7260 50%,transparent 50.4%)}
+.radar:after{content:'';background:#bcfa72;width:20px;height:20px;border-radius:50%;box-shadow:0 0 32px #c1fc75}
+#message,#panel{background:#10151cef;border:1px solid #ffffff25;border-radius:22px;padding:20px}
+#message{text-align:center;align-self:center;max-width:400px}
+#message strong{display:block;font-size:clamp(26px,7vw,38px);letter-spacing:-.03em;line-height:1.12;margin:10px auto}
+#message span,#distance{color:#c1fc75;font-weight:bold}
+#status{margin-top:8px}#panel small{margin-top:6px}
+#simulation{margin-top:14px;border-top:1px solid #ffffff30;padding-top:12px}
+input{width:100%;accent-color:#c1fc75}
+body.demo{background:radial-gradient(circle at center,#30574c,#101419 70%)}
+#error{color:#ffcbab}
+</style>
+</head>
+<body>
+<video muted playsinline autoplay hidden></video><div class="veil"></div>
+<main>
+<header><span class="tag" id="mode">ЕАСИ · GPS</span><button hidden id="exit">Закрыть</button></header>
+<section id="intro">
+<div class="radar" aria-hidden="true"></div>
+<h1>Бульвар<br>Культуры, 3</h1>
+<p>Екатеринбург · ЕАСИ</p>
+<p>В радиусе 100 метров от здания на экране камеры появится приветствие.</p>
+</section>
+<div id="actions">
+<button id="go">Включить камеру и GPS</button>
+<button id="demo">Демо без камеры и GPS</button>
+<small>Проект обрабатывает координаты и видео на устройстве.</small>
+<div id="error" role="alert"></div>
+</div>
+<section id="message" aria-live="polite" hidden>
+<span>ЕАСИ</span><strong>Добро пожаловать в кабинет 204!</strong>
+</section>
+<section id="panel" hidden>
+<div class="row"><b id="distance">Поиск GPS…</b><small>Радиус 100 м</small></div>
+<div id="status" role="status">Определяем местоположение…</div>
+<small id="precision"></small>
+<div id="simulation" hidden>
+<label for="range">Измени расстояние до здания</label>
+<input id="range" type="range" min="0" max="200" value="35" step="1">
+<div class="row"><small>0 м</small><small>200 м</small></div>
+</div>
+</section>
+</main>
+<script>
+'use strict';
+// Здание ЕАСИ, бульвар Культуры, 3. Широта, долгота и радиус в метрах.
+const target={lat:56.88694444,lon:60.58722222,radius:100};
+const R=6371000, rad=Math.PI/180;
+const $=id=>document.getElementById(id);
+const video=document.querySelector('video');
+let watch=null,stream=null,expiry,session=0;
+function meters(lat,lon){
+  const a=Math.sin((lat-target.lat)*rad/2)**2+
+    Math.cos(lat*rad)*Math.cos(target.lat*rad)*Math.sin((lon-target.lon)*rad/2)**2;
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(a)));
+}
+function display(lat,lon,accuracy){
+  const d=meters(lat,lon),inside=d<=target.radius+1e-6;
+  $('message').hidden=!inside;
+  $('distance').textContent=(d<1000?Math.round(d)+' м':(d/1000).toFixed(1)+' км')+' до ЕАСИ';
+  $('status').textContent=inside?'Вы в зоне маркера':'Подойдите ближе к зданию';
+  $('precision').textContent=accuracy==null?'Демонстрация с условными координатами':
+    'Точность ±'+Math.ceil(accuracy)+' м'+(accuracy>50?' · Сигнал слабый, попробуйте подойти к окну.':'');
+}
+function screen(open,demo=false){
+  $('intro').hidden=$('actions').hidden=open;
+  $('panel').hidden=$('exit').hidden=!open;
+  $('simulation').hidden=!demo;
+  $('mode').textContent=demo?'ДЕМО · ЕАСИ':'ЕАСИ · GPS';
+  document.body.classList.toggle('demo',demo);
+  $('error').textContent='';$('message').hidden=true;
+  $('distance').textContent='Поиск GPS…';$('precision').textContent='';
+  $('status').textContent='Разрешите доступ к камере и геолокации';
+}
+function closeSession(reason=''){
+  session++;clearTimeout(expiry);
+  if(watch!==null)navigator.geolocation.clearWatch(watch);
+  watch=null;
+  stream?.getTracks().forEach(t=>t.stop());stream=null;
+  video.srcObject=null;video.hidden=true;screen(false);
+  $('error').textContent=reason;
+}
+function noFix(){
+  $('message').hidden=true;$('distance').textContent='Поиск GPS…';
+  $('precision').textContent='';$('status').textContent='Ждём координаты. Попробуйте подойти к окну.';
+}
+$('go').onclick=async()=>{
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!navigator.geolocation)
+    return closeSession('Откройте сайт через HTTPS в браузере телефона или выберите демо.');
+  const id=++session;screen(true);
+  try{
+    const camera=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    if(id!==session){camera.getTracks().forEach(t=>t.stop());return}
+    stream=camera;video.srcObject=stream;video.hidden=false;await video.play();
+    if(id!==session)return;
+    $('status').textContent='Определяем местоположение…';
+    watch=navigator.geolocation.watchPosition(pos=>{
+      if(id!==session)return;
+      const {latitude,longitude,accuracy}=pos.coords;
+      display(latitude,longitude,accuracy);
+      clearTimeout(expiry);expiry=setTimeout(noFix,60000);
+    },err=>{
+      if(id!==session)return;
+      if(err.code===1)closeSession('Разрешите геолокацию для сайта и попробуйте снова.');
+      else noFix();
+    },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  }catch(e){if(id===session)closeSession('Проверьте доступ к камере и геолокации или выберите демо.')}
+};
+function simulate(){
+  const d=Number($('range').value);
+  display(target.lat+d/R/rad,target.lon,null);
+}
+$('demo').onclick=()=>{screen(true,true);$('range').value=35;simulate()};
+$('range').oninput=()=>{if(!$('simulation').hidden)simulate()};
+$('exit').onclick=()=>closeSession();
+window.addEventListener('pagehide',()=>closeSession());
+</script>
+</body></html>
