@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<!-- AR.js NFT
+MIT License
+
+Copyright (c) 2020 AR.js
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Видео на клавиатуре · AR</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111216;color:#fafafa;font:16px/1.45 system-ui;text-align:center}
+main{width:min(380px,90%);margin:5vh auto}#target{height:36vh;border-radius:16px}
+button,a{color:inherit;font:inherit}button{background:#303139;border:0;border-radius:12px;padding:14px;width:100%;margin:5px auto;cursor:pointer;font-weight:600}#start{background:#244ef5}p{color:#d2d3db}h1{font-size:26px;margin:12px 0}
+#stage{position:absolute;inset:0;margin:auto;width:min(100vw,133.333vh);aspect-ratio:4/3;overflow:hidden}
+canvas{display:block;width:100%}#media{position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none;border-radius:8px}
+#state,#back,#retry{position:fixed;left:50%;transform:translateX(-50%);background:#24252bee;border-radius:24px;width:max-content;max-width:95vw;padding:10px 18px;font-size:14px}
+#back{top:2vh}#state{bottom:3vh}#retry{bottom:13vh;background:#244ef5}
+</style>
+<main>
+<a href="marker/marker01.webp" target="_blank"><img id="target" src="marker/marker01.webp" alt="Маркер с надписями на клавишах"></a>
+<h1>Видео на клавиатуре</h1>
+<p>Откройте <a href="marker/marker01.webp" target="_blank">маркер</a> на другом экране и наведите камеру на клавиатуру целиком.</p>
+<button id="start">Включить камеру</button>
+<button id="demo">Проверить без камеры</button>
+<p id="error" role="alert"></p>
+</main>
+<section hidden>
+<div id="stage"><canvas width="640" height="480"></canvas></div>
+<button id="back">Назад</button>
+<button hidden id="retry">Воспроизвести</button>
+<div id="state" role="status">Загрузка…</div>
+</section>
+<video id="camera" muted playsinline hidden></video>
+<script src="app.js"></script>
+</html>
