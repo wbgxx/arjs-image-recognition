@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Маркеры с рамкой · ЕАСИ</title><link rel="stylesheet" href="../style.css"></head>
+<body data-task="5">
+<main id="intro"><header><a href="../">‹ Все задания</a><em>ЕАСИ / 05</em></header>
+<h1>Маркеры с рамкой</h1><p>Нажми на картинку, чтобы показать её на другом экране. Наводи камеру на один маркер за раз. Оставь все края в кадре.</p><div class="cards"><a href="A.png"><img src="A.png" alt="A"><b>A</b><small>MP3</small></a><a href="B.png"><img src="B.png" alt="B"><b>B</b><small>WebP</small></a><a href="C.png"><img src="C.png" alt="C"><b>C</b><small>MP4</small></a></div>
+<div id="actions"><button id="go">Включить камеру</button><button id="demo">Проверить без камеры</button></div>
+<p role="alert" id="alert"></p><small>Данные обрабатываются на устройстве.</small></main>
+<div id="expand" hidden><button id="dismiss">Закрыть</button><img alt="Маркер для сканирования"></div>
+<section id="screen" hidden><div class="line"><em id="mode"></em><button id="back">Назад</button></div>
+<div id="stage"><canvas id="frame" width="640" height="480"></canvas><canvas id="overlay" hidden></canvas></div>
+<div id="meter" hidden></div><div id="note" role="status"></div><small id="detail"></small>
+<div class="line"><span id="playState"></span><button hidden id="retry">Воспроизвести</button></div><div id="choices"></div>
+</section><video id="camera" muted playsinline hidden></video><script src="../app.js"></script></body></html>

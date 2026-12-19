@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Три GPS-точки · ЕАСИ</title><link rel="stylesheet" href="../style.css"></head>
+<body data-task="7">
+<main id="intro"><header><a href="../">‹ Все задания</a><em>ЕАСИ / 07</em></header>
+<h1>Три GPS-точки</h1><p>В радиусе 60 м от точки откроется её файл. Две дополнительные точки расположены примерно в 182 м к востоку и западу от ЕАСИ. Для проверки всех трёх из кабинета выбери демо.</p><div class="cards"><article><em>01 · MP3</em><b>ЕАСИ</b><small>56.886944<br>60.587222</small></article><article><em>02 · WebP</em><b>Восток</b><small>56.886944<br>60.590222</small></article><article><em>03 · MP4</em><b>Запад</b><small>56.886944<br>60.584222</small></article></div>
+<div id="actions"><button id="go">Включить камеру и GPS</button><button id="demo">Проверить без камеры</button></div>
+<p role="alert" id="alert"></p><small>Данные обрабатываются на устройстве.</small></main>
+<div id="expand" hidden><button id="dismiss">Закрыть</button><img alt="Маркер для сканирования"></div>
+<section id="screen" hidden><div class="line"><em id="mode"></em><button id="back">Назад</button></div>
+<div id="stage"><canvas id="frame" width="640" height="480"></canvas><canvas id="overlay" hidden></canvas></div>
+<div id="meter" hidden></div><div id="note" role="status"></div><small id="detail"></small>
+<div class="line"><span id="playState"></span><button hidden id="retry">Воспроизвести</button></div><div id="choices"></div>
+</section><video id="camera" muted playsinline hidden></video><script src="../app.js"></script></body></html>
